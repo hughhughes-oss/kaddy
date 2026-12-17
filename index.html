@@ -50,11 +50,15 @@
   @keyframes talk{0%,100%{transform:translateX(-50%) rotate(-1.2deg)}50%{transform:translateX(-50%) rotate(1.2deg) translateY(-3px)}}
   .ground{position:absolute;left:-5%;right:-5%;bottom:0;height:22%}
   .ground svg{width:100%;height:100%;display:block}
-  video.kvideo{position:absolute;left:0;right:0;bottom:calc(12% + 40px);width:100%;aspect-ratio:1072/928;object-fit:cover;z-index:2;display:none;
+  video.kvideo{position:absolute;left:0;right:0;bottom:calc(7% + env(safe-area-inset-bottom));width:100%;aspect-ratio:1072/928;object-fit:cover;z-index:2;display:none;
     -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16%);mask-image:linear-gradient(to bottom,transparent 0,#000 16%)}
   .has-video video.kvideo{display:block}
   .has-video .kaddy,.has-video .glow{display:none}
-  .has-video .ground{height:calc(20dvh + 80px)}
+  .has-video .stage{z-index:3;pointer-events:none}
+  .has-video .ground{height:calc(9% + 40px + env(safe-area-inset-bottom))}
+  .has-video .controls{top:calc(118px + env(safe-area-inset-top));bottom:auto}
+  .has-video .word{top:calc(54px + env(safe-area-inset-top))}
+  .has-video .bubble{display:none}
 
   /* speech bubble captions */
   .bubble{position:absolute;left:50%;top:calc(110px + env(safe-area-inset-top));transform:translateX(-50%) scale(.9);
