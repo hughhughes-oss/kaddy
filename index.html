@@ -10,7 +10,7 @@
 <link rel="preload" as="image" href="assets/kaddy-closed.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
 <style>
   :root{
     --night:#0b1a33; --night2:#132a4f; --gold:#ffcf5a; --gold2:#f5a524;
@@ -109,6 +109,13 @@
     background:rgba(255,255,255,.15);padding:3px 8px;border-radius:99px;letter-spacing:.5px}
   .spinner{width:20px;height:20px;border:3px solid rgba(0,0,0,.2);border-top-color:#3b2300;border-radius:50%;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  .word{position:absolute;left:0;right:0;top:max(calc(110px + env(safe-area-inset-top)),26%);z-index:6;text-align:center;pointer-events:none;
+    font-family:"Luckiest Guy","Fredoka",system-ui,sans-serif;font-size:clamp(48px,15vw,76px);line-height:1;color:#fff;letter-spacing:1px;
+    -webkit-text-stroke:3px #10213d;paint-order:stroke fill;text-shadow:0 5px 0 #10213d,0 10px 24px rgba(0,0,0,.45);padding:0 12px}
+  .word span{display:inline-block;animation:pop .18s cubic-bezier(.2,1.6,.4,1)}
+  .word span.gold{color:var(--gold)}
+  @keyframes pop{from{transform:scale(.6);opacity:.2}to{transform:scale(1);opacity:1}}
+  @media (prefers-reduced-motion: reduce){.word span{animation:none}}
   @media (prefers-reduced-motion: reduce){.kaddy,.talking .kaddy,.pulse,.bulb{animation:none}}
 </style>
 </head>
@@ -136,6 +143,7 @@
   </header>
 
   <div class="bubble" id="bubble" aria-live="polite"></div>
+  <div class="word" id="word" aria-hidden="true"></div>
 
   <video class="kvideo" id="kvideo" playsinline webkit-playsinline preload="auto" poster="assets/kaddy-poster.webp"></video>
 
@@ -187,6 +195,10 @@ const CONFIG = {
   // When the real video is ready, put its file name here (e.g. "assets/kaddy.mp4").
   // Empty = use the still picture + read-aloud placeholder voice.
   VIDEO_SRC: "assets/kaddy.mp4",
+  // One-word-at-a-time captions over the video: [word, start second]. Empty = spread the script evenly over SPEECH.
+  WORD_TIMES: [],
+  SPEECH: [1.2, 10.0],
+  GOLD_WORDS: ["Kaddy", "present", "3D", "Christmas!"],
   // Captions shown over the still (and over the video, timed by seconds, once it exists).
   LINES: [
     { text: "Hey, it's me, Kaddy, your best buddy at Christmas time!", at: 0 },
@@ -281,12 +293,36 @@ function playTTS(){
 function playVideo(){
   return new Promise(resolve => {
     video.currentTime = 0;
-    const lines = CONFIG.LINES;
-    const onTime = () => {};
     bubble.classList.remove("show");
-    video.addEventListener("timeupdate", onTime);
-    video.onended = () => { video.removeEventListener("timeupdate", onTime); resolve(); };
-    video.play().catch(() => { video.removeEventListener("timeupdate", onTime); resolve(); });
+    const wEl = $("word");
+    let times = CONFIG.WORD_TIMES;
+    if (!times || !times.length) {
+      const words = CONFIG.LINES.map(l => l.text).join(" ").split(/\s+/);
+      const weight = words.map(w => 1 + w.replace(/[^\w]/g, "").length * 0.35 + (/[,.!?:]$/.test(w) ? 1.2 : 0));
+      const total = weight.reduce((a, b) => a + b, 0), [t0, t1] = CONFIG.SPEECH;
+      let acc = 0; times = words.map((w, i) => { const t = t0 + (t1 - t0) * acc / total; acc += weight[i]; return [w, t]; });
+    }
+    let shown = -1;
+    const show = i => {
+      shown = i; wEl.textContent = "";
+      if (i < 0) return;
+      const sp = document.createElement("span"); const w = times[i][0];
+      sp.textContent = w; if (CONFIG.GOLD_WORDS.includes(w)) sp.className = "gold";
+      wEl.appendChild(sp);
+    };
+    let raf;
+    const onTime = () => {
+      const t = video.currentTime; let i = -1;
+      for (let k = 0; k < times.length; k++) if (t >= times[k][1]) i = k;
+      const end = CONFIG.WORD_TIMES && CONFIG.WORD_TIMES.length ? Infinity : CONFIG.SPEECH[1] + 0.6;
+      if (t > end) i = -1;
+      if (i !== shown) show(i);
+      raf = requestAnimationFrame(onTime);
+    };
+    const stop = () => { cancelAnimationFrame(raf); show(-1); };
+    raf = requestAnimationFrame(onTime);
+    video.onended = () => { stop(); resolve(); };
+    video.play().catch(() => { stop(); resolve(); });
   });
 }
 
