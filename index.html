@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1a33">
+<meta name="robots" content="noindex">
+<title>A message from Kaddy</title>
+<meta name="claude:search" content="A festive mobile greeting page where a cartoon green pinecone golf mascot reads a Christmas message aloud with captions in a speech bubble, under falling snow and string lights. After the message, the visitor takes a picture and picks a 3D print color, then sends it. Like an animated holiday e-card with a photo upload.">
+<link rel="preload" as="image" href="assets/kaddy-closed.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0b1a33; --night2:#132a4f; --gold:#ffcf5a; --gold2:#f5a524;
+    --red:#d7263d; --snow:#f4f7fb; --ink:#10213d;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--night);color:var(--snow);
+    font-family:"Fredoka",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  body{display:flex;justify-content:center}
+  .app{position:relative;width:100%;max-width:520px;height:100%;height:100dvh;overflow:hidden;
+    background:radial-gradient(120% 70% at 50% 62%, #2b4f86 0%, var(--night2) 45%, var(--night) 100%)}
+  canvas#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+  /* lights garland */
+  .lights{position:absolute;top:0;left:0;right:0;height:46px;z-index:2;pointer-events:none}
+  .lights svg{width:100%;height:100%}
+  .bulb{animation:twinkle 2.4s infinite ease-in-out}
+  .bulb:nth-child(3n){animation-delay:.8s}.bulb:nth-child(3n+1){animation-delay:1.6s}
+  @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+
+  header{position:absolute;top:calc(44px + env(safe-area-inset-top));left:0;right:0;text-align:center;z-index:3}
+  header h1{margin:0;font-size:clamp(22px,6.4vw,30px);font-weight:700;letter-spacing:.3px;color:var(--gold);
+    text-shadow:0 2px 0 #7a4a00,0 6px 18px rgba(0,0,0,.35)}
+  header p{margin:2px 0 0;font-size:15px;opacity:.85}
+
+  /* stage */
+  .stage{position:absolute;left:0;right:0;bottom:0;height:72%;z-index:2}
+  .glow{position:absolute;left:50%;bottom:12%;width:120%;aspect-ratio:1;transform:translateX(-50%);
+    background:radial-gradient(closest-side, rgba(255,207,90,.32), rgba(255,207,90,0) 70%);pointer-events:none}
+  .kaddy{position:absolute;left:50%;bottom:15%;width:min(80%,46dvh,420px);transform:translateX(-50%);
+    transform-origin:50% 100%;animation:idle 3.2s ease-in-out infinite}
+  .kaddy img{width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}
+  .kaddy img.open{position:absolute;inset:0;opacity:0}
+  .kaddy.mouth-open img.open{opacity:1}
+  .talking .kaddy{animation:talk .9s ease-in-out infinite}
+  @keyframes idle{0%,100%{transform:translateX(-50%) rotate(0) scaleY(1)}50%{transform:translateX(-50%) rotate(.6deg) scaleY(1.012)}}
+  @keyframes talk{0%,100%{transform:translateX(-50%) rotate(-1.2deg)}50%{transform:translateX(-50%) rotate(1.2deg) translateY(-3px)}}
+  .ground{position:absolute;left:-5%;right:-5%;bottom:0;height:22%}
+  .ground svg{width:100%;height:100%;display:block}
+  video.kvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;display:none;background:#000}
+  .has-video video.kvideo{display:block}
+  .has-video .stage{visibility:hidden}
+
+  /* speech bubble captions */
+  .bubble{position:absolute;left:50%;top:calc(110px + env(safe-area-inset-top));transform:translateX(-50%) scale(.9);
+    width:min(88%,440px);background:var(--snow);color:var(--ink);border-radius:22px;padding:14px 18px;
+    font-size:clamp(18px,5.2vw,23px);line-height:1.28;font-weight:600;text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .25s, transform .25s;z-index:4;min-height:3.2em;
+    display:flex;align-items:center;justify-content:center}
+  .bubble::after{content:"";position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);
+    border:14px solid transparent;border-top-color:var(--snow);border-bottom:0}
+  .bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
+  .has-video .bubble{top:auto;bottom:calc(120px + env(safe-area-inset-bottom))}
+  .has-video .bubble::after{display:none}
+
+  /* controls */
+  .controls{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:5;
+    display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 20px}
+  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;
+    padding:16px 30px;font-size:21px;display:inline-flex;align-items:center;gap:10px;justify-content:center;
+    transition:transform .12s, box-shadow .12s, opacity .2s}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#3b2300;
+    box-shadow:0 6px 0 #a86a00,0 12px 26px rgba(0,0,0,.35)}
+  .btn-primary:active{box-shadow:0 3px 0 #a86a00,0 8px 18px rgba(0,0,0,.35);transform:translateY(3px)}
+  .btn-red{background:linear-gradient(180deg,#ef3b52,var(--red));color:#fff;box-shadow:0 6px 0 #8c1222,0 12px 26px rgba(0,0,0,.35)}
+  .btn-red:active{box-shadow:0 3px 0 #8c1222;transform:translateY(3px)}
+  .btn-link{background:rgba(11,26,51,.72);color:var(--snow);font-size:16px;font-weight:600;padding:9px 18px}
+  .btn[disabled]{opacity:.5;pointer-events:none}
+  .pulse{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .hidden{display:none !important}
+
+  /* sheet */
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:8;background:var(--snow);color:var(--ink);
+    border-radius:26px 26px 0 0;padding:18px 20px calc(22px + env(safe-area-inset-bottom));
+    box-shadow:0 -10px 40px rgba(0,0,0,.4);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);
+    max-height:92%;overflow:auto}
+  .sheet.open{transform:translateY(0)}
+  .sheet h2{margin:2px 0 12px;font-size:22px;text-align:center}
+  .preview{width:100%;max-height:24dvh;object-fit:contain;border-radius:16px;background:#e3e8f0;display:block}
+  .swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px}
+  .sw{appearance:none;border:3px solid transparent;background:#fff;border-radius:16px;padding:8px 6px 6px;
+    font:inherit;font-weight:600;font-size:16px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;
+    box-shadow:0 2px 8px rgba(16,33,61,.12);cursor:pointer}
+  .sw i{width:34px;height:34px;border-radius:50%;display:block;box-shadow:inset 0 -4px 8px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.15)}
+  .sw[aria-pressed="true"]{border-color:var(--gold2);background:#fff7e0}
+  .sheet .actions{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .sheet .btn-link{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:6px 14px}
+  .note{font-size:14px;text-align:center;opacity:.7;margin:8px 0 0}
+  .done{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:30px;background:rgba(11,26,51,.86);backdrop-filter:blur(3px)}
+  .done h2{font-size:34px;color:var(--gold);margin:0 0 8px}
+  .done p{font-size:19px;margin:0 0 24px;max-width:22em;line-height:1.35}
+  .testbadge{position:absolute;top:calc(6px + env(safe-area-inset-top));right:8px;z-index:20;font-size:11px;
+    background:rgba(255,255,255,.15);padding:3px 8px;border-radius:99px;letter-spacing:.5px}
+  .spinner{width:20px;height:20px;border:3px solid rgba(0,0,0,.2);border-top-color:#3b2300;border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.kaddy,.talking .kaddy,.pulse,.bulb{animation:none}}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <canvas id="snow"></canvas>
+  <div class="lights" aria-hidden="true">
+    <svg viewBox="0 0 400 46" preserveAspectRatio="none">
+      <path d="M0 6 Q50 34 100 10 T200 10 T300 10 T400 8" stroke="#1e3a2a" stroke-width="2" fill="none"/>
+      <g>
+        <circle class="bulb" cx="22" cy="18" r="5" fill="#ff4d5e"/><circle class="bulb" cx="58" cy="24" r="5" fill="#ffcf5a"/>
+        <circle class="bulb" cx="92" cy="13" r="5" fill="#4dd27a"/><circle class="bulb" cx="128" cy="20" r="5" fill="#5ab8ff"/>
+        <circle class="bulb" cx="162" cy="22" r="5" fill="#ff4d5e"/><circle class="bulb" cx="198" cy="11" r="5" fill="#ffcf5a"/>
+        <circle class="bulb" cx="234" cy="20" r="5" fill="#4dd27a"/><circle class="bulb" cx="268" cy="22" r="5" fill="#5ab8ff"/>
+        <circle class="bulb" cx="302" cy="11" r="5" fill="#ff4d5e"/><circle class="bulb" cx="338" cy="20" r="5" fill="#ffcf5a"/>
+        <circle class="bulb" cx="374" cy="20" r="5" fill="#4dd27a"/>
+      </g>
+    </svg>
+  </div>
+  <span class="testbadge hidden" id="testBadge">TEST VERSION</span>
+
+  <header id="title">
+    <h1>A message from Kaddy</h1>
+    <p>Turn your sound on 🔊</p>
+  </header>
+
+  <div class="bubble" id="bubble" aria-live="polite"></div>
+
+  <video class="kvideo" id="kvideo" playsinline preload="auto"></video>
+
+  <section class="stage" aria-label="Kaddy">
+    <div class="glow"></div>
+    <div class="kaddy" id="kaddy">
+      <img src="assets/kaddy-closed.webp" alt="Kaddy, a smiling green pinecone golfer in a green cap">
+      <img class="open" src="assets/kaddy-open.webp" alt="" aria-hidden="true">
+    </div>
+    <div class="ground" aria-hidden="true">
+      <svg viewBox="0 0 400 100" preserveAspectRatio="none">
+        <path d="M0 40 Q100 5 200 22 T400 30 V100 H0Z" fill="#dfe8f5"/>
+        <path d="M0 58 Q120 30 230 48 T400 50 V100 H0Z" fill="#f4f7fb"/>
+      </svg>
+    </div>
+  </section>
+
+  <div class="controls" id="controls">
+    <button class="btn btn-primary pulse" id="playBtn">▶&nbsp; Tap to play</button>
+    <button class="btn btn-red hidden" id="photoBtn">📸&nbsp; Take a picture</button>
+    <button class="btn btn-link hidden" id="replayBtn">↺ Play the message again</button>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" capture="environment" class="hidden">
+
+  <section class="sheet" id="sheet" aria-label="Your picture">
+    <h2>Pick a print color</h2>
+    <img class="preview" id="preview" alt="Your picture">
+    <div class="swatches" id="swatches"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="sendBtn" disabled>🎁&nbsp; Send to Kaddy</button>
+      <button class="btn btn-link" id="retakeBtn">Retake picture</button>
+    </div>
+    <p class="note hidden" id="sendNote"></p>
+  </section>
+
+  <section class="done hidden" id="done">
+    <h2>Got it! 🎄</h2>
+    <p id="doneText">Kaddy's on it. Your picture is on its way to be 3D printed.</p>
+    <button class="btn btn-red" id="anotherBtn">📸&nbsp; Send another picture</button>
+  </section>
+</main>
+
+<script>
+/* ======== SETTINGS: change these ======== */
+const CONFIG = {
+  // Paste the Google Apps Script web app URL here (ends in /exec). Empty = test mode, nothing is sent.
+  SCRIPT_URL: "",
+  // When the real video is ready, put its file name here (e.g. "assets/kaddy.mp4").
+  // Empty = use the still picture + read-aloud placeholder voice.
+  VIDEO_SRC: "",
+  // Captions shown over the still (and over the video, timed by seconds, once it exists).
+  LINES: [
+    { text: "Hey, it's me, Kaddy, your best buddy at Christmas time!", at: 0 },
+    { text: "Here's your present: take a picture of anything you want, and I'll turn it into a 3D print.", at: 3.6 },
+    { text: "Pretty neat, huh?", at: 9.2 },
+    { text: "Merry Christmas!", at: 10.8 }
+  ],
+  COLORS: [
+    ["Black", "#1b1b1f"], ["White", "#ffffff"], ["Blue", "#2364d2"],
+    ["Yellow", "#ffd21f"], ["Red", "#d7263d"], ["Green", "#2fa84f"]
+  ]
+};
+/* ======================================= */
+
+const $ = id => document.getElementById(id);
+const app = $("app"), bubble = $("bubble"), kaddy = $("kaddy"), video = $("kvideo");
+const playBtn = $("playBtn"), photoBtn = $("photoBtn"), replayBtn = $("replayBtn");
+const fileInput = $("fileInput"), sheet = $("sheet"), preview = $("preview"), sendBtn = $("sendBtn");
+let chosenColor = null, photoDataUrl = null, playing = false;
+if (!CONFIG.SCRIPT_URL) $("testBadge").classList.remove("hidden");
+if (CONFIG.VIDEO_SRC) { app.classList.add("has-video"); video.src = CONFIG.VIDEO_SRC; }
+
+/* ---- snow ---- */
+(() => {
+  const c = $("snow"), ctx = c.getContext("2d"); let flakes = [], W, H, dpr;
+  function size(){ dpr = Math.min(devicePixelRatio||1,2); W = c.clientWidth; H = c.clientHeight; c.width = W*dpr; c.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    flakes = Array.from({length: Math.round(W*H/7000)}, () => ({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.6,s:Math.random()*.6+.25,d:Math.random()*Math.PI*2})); }
+  function tick(){ ctx.clearRect(0,0,W,H); ctx.fillStyle="rgba(255,255,255,.85)";
+    for (const f of flakes){ f.y += f.s; f.d += .01; f.x += Math.sin(f.d)*.3; if (f.y > H+4){ f.y=-4; f.x=Math.random()*W; }
+      ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,7); ctx.fill(); }
+    requestAnimationFrame(tick); }
+  addEventListener("resize", size); size();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) tick();
+})();
+
+/* ---- captions + mouth ---- */
+let mouthTimer = null;
+function say(text){ bubble.textContent = text; bubble.classList.add("show"); }
+function mouth(on){
+  clearTimeout(mouthTimer); kaddy.classList.remove("mouth-open");
+  app.classList.toggle("talking", on);
+  if (!on) return;
+  const flap = () => { kaddy.classList.toggle("mouth-open"); mouthTimer = setTimeout(flap, 90 + Math.random()*120); };
+  flap();
+}
+
+/* ---- placeholder voice (browser text-to-speech) ---- */
+function pickVoice(){
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const pref = [/Samantha/i,/Google US English/i,/Aaron/i,/Daniel/i,/Karen/i,/en-US/i];
+  for (const p of pref){ const v = vs.find(v => p.test(v.name) || p.test(v.lang)); if (v) return v; }
+  return vs[0] || null;
+}
+function playTTS(){
+  return new Promise(resolve => {
+    const lines = CONFIG.LINES.map(l => l.text);
+    const hasTTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+    let i = 0, started = false, finished = false;
+    const finish = () => { if (finished) return; finished = true; mouth(false); resolve(); };
+    // Fallback: timed captions with no sound (if the phone has no voice available)
+    const timedFallback = () => {
+      if (hasTTS) speechSynthesis.cancel();
+      const step = () => {
+        if (i >= lines.length) return setTimeout(finish, 600);
+        say(lines[i]); mouth(true);
+        const ms = 700 + lines[i].split(" ").length * 330;
+        setTimeout(() => { mouth(false); i++; setTimeout(step, 250); }, ms);
+      };
+      step();
+    };
+    if (!hasTTS) return timedFallback();
+    speechSynthesis.cancel();
+    const voice = pickVoice();
+    const next = () => {
+      if (finished) return;
+      if (i >= lines.length) return setTimeout(finish, 500);
+      const u = new SpeechSynthesisUtterance(lines[i].replace("3D", "3 D"));
+      if (voice) u.voice = voice;
+      u.rate = 1.02; u.pitch = 1.35; u.lang = voice ? voice.lang : "en-US";
+      u.onstart = () => { started = true; say(lines[i]); mouth(true); };
+      u.onend = () => { mouth(false); i++; setTimeout(next, 220); };
+      u.onerror = () => { if (!started) { i = 0; timedFallback(); } else { i++; next(); } };
+      say(lines[i]);
+      speechSynthesis.speak(u);
+    };
+    next(); // first speak() happens inside the tap, which phones require
+    setTimeout(() => { if (!started && !finished) { i = 0; timedFallback(); } }, 2500);
+  });
+}
+
+/* ---- real video (later) ---- */
+function playVideo(){
+  return new Promise(resolve => {
+    video.currentTime = 0;
+    const lines = CONFIG.LINES;
+    const onTime = () => { let cur = null; for (const l of lines) if (video.currentTime >= l.at) cur = l; if (cur && bubble.textContent !== cur.text) say(cur.text); };
+    video.addEventListener("timeupdate", onTime);
+    video.onended = () => { video.removeEventListener("timeupdate", onTime); resolve(); };
+    video.play().catch(() => { video.removeEventListener("timeupdate", onTime); resolve(); });
+  });
+}
+
+async function play(){
+  if (playing) return; playing = true;
+  playBtn.classList.add("hidden"); photoBtn.classList.add("hidden"); replayBtn.classList.add("hidden");
+  $("title").classList.add("hidden");
+  await (CONFIG.VIDEO_SRC ? playVideo() : playTTS());
+  playing = false;
+  say("Go on, take a picture! 📸");
+  photoBtn.classList.remove("hidden"); photoBtn.classList.add("pulse"); replayBtn.classList.remove("hidden");
+}
+playBtn.onclick = play;
+replayBtn.onclick = play;
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
+
+/* ---- photo + color ---- */
+photoBtn.onclick = () => fileInput.click();
+$("retakeBtn").onclick = () => fileInput.click();
+$("anotherBtn").onclick = () => { $("done").classList.add("hidden"); fileInput.click(); };
+
+const sw = $("swatches");
+CONFIG.COLORS.forEach(([name, hex]) => {
+  const b = document.createElement("button");
+  b.className = "sw"; b.type = "button"; b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<i style="background:${hex}"></i>${name}`;
+  b.onclick = () => { chosenColor = name; [...sw.children].forEach(x => x.setAttribute("aria-pressed", x === b)); updateSend(); };
+  sw.appendChild(b);
+});
+function updateSend(){ sendBtn.disabled = !(photoDataUrl && chosenColor); }
+
+fileInput.onchange = async () => {
+  const f = fileInput.files && fileInput.files[0]; fileInput.value = "";
+  if (!f) return;
+  try { photoDataUrl = await shrink(f, 1800, 0.85); }
+  catch { photoDataUrl = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); }); }
+  preview.src = photoDataUrl; $("sendNote").classList.add("hidden");
+  sheet.classList.add("open"); updateSend();
+};
+function shrink(file, max, q){
+  return new Promise((res, rej) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth*s); cv.height = Math.round(img.naturalHeight*s);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      res(cv.toDataURL("image/jpeg", q));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+sendBtn.onclick = async () => {
+  sendBtn.disabled = true; const label = sendBtn.innerHTML;
+  sendBtn.innerHTML = `<span class="spinner"></span> Sending…`;
+  const note = $("sendNote");
+  try {
+    if (!CONFIG.SCRIPT_URL) {
+      await new Promise(r => setTimeout(r, 900));
+      $("doneText").textContent = `Test mode: nothing was sent. In the real version your picture and "${chosenColor}" go straight to HWH.`;
+    } else {
+      const body = JSON.stringify({ image: photoDataUrl, color: chosenColor, sentAt: new Date().toISOString() });
+      try {
+        const r = await fetch(CONFIG.SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+        const j = await r.json().catch(() => ({ ok: r.ok }));
+        if (!j.ok) throw new Error(j.error || "Upload failed");
+      } catch (e) {
+        if (e instanceof TypeError) { // CORS hiccup: send blind
+          await fetch(CONFIG.SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+        } else throw e;
+      }
+      $("doneText").textContent = `Kaddy's on it! Your picture is on its way to be 3D printed in ${chosenColor.toLowerCase()}.`;
+    }
+    sheet.classList.remove("open"); $("done").classList.remove("hidden");
+    photoDataUrl = null; chosenColor = null; [...sw.children].forEach(x => x.setAttribute("aria-pressed", "false"));
+  } catch (e) {
+    note.textContent = "Hmm, that didn't send. Check your connection and try again."; note.classList.remove("hidden");
+  } finally { sendBtn.innerHTML = label; updateSend(); }
+};
+</script>
+</body>
+</html>
