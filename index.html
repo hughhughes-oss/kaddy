@@ -50,12 +50,15 @@
   @keyframes talk{0%,100%{transform:translateX(-50%) rotate(-1.2deg)}50%{transform:translateX(-50%) rotate(1.2deg) translateY(-3px)}}
   .ground{position:absolute;left:-5%;right:-5%;bottom:0;height:22%}
   .ground svg{width:100%;height:100%;display:block}
-  video.kvideo{position:absolute;left:0;right:0;bottom:calc(7% + env(safe-area-inset-bottom));width:100%;aspect-ratio:1072/928;object-fit:cover;z-index:2;display:none;
-    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 16%);mask-image:linear-gradient(to bottom,transparent 0,#000 16%)}
+  video.kvideo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(5% + env(safe-area-inset-bottom));
+    height:min(125vw, 100dvh - 260px - env(safe-area-inset-top), 650px);width:auto;aspect-ratio:900/1124;z-index:2;display:none;
+    -webkit-mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 8%);
+    -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 8%);mask-composite:intersect}
   .has-video video.kvideo{display:block}
   .has-video .kaddy,.has-video .glow{display:none}
+  .has-video.app{background:#0b1832}
   .has-video .stage{z-index:3;pointer-events:none}
-  .has-video .ground{height:calc(9% + 40px + env(safe-area-inset-bottom))}
+  .has-video .ground{height:calc(7% + 24px + env(safe-area-inset-bottom))}
   .has-video .controls{top:calc(118px + env(safe-area-inset-top));bottom:auto}
   .has-video .word{top:calc(54px + env(safe-area-inset-top))}
   .has-video .bubble{display:none}
@@ -200,15 +203,16 @@ const CONFIG = {
   // Empty = use the still picture + read-aloud placeholder voice.
   VIDEO_SRC: "assets/kaddy.mp4",
   // One-word-at-a-time captions over the video: [word, start second]. Empty = spread the script evenly over SPEECH.
-  WORD_TIMES: [],
+  WORD_TIMES: [["Hi,", 0.92], ["it's", 1.67], ["me,", 1.93], ["Kaddy.", 2.35], ["Do", 3.25], ["I", 3.47], ["ever", 3.69], ["have", 4.14], ["a", 4.36], ["great", 4.58], ["Christmas", 4.81], ["gift", 5.25], ["for", 5.47], ["you?", 5.7], ["You", 6.45], ["take", 6.69], ["a", 6.93], ["picture", 7.17], ["of", 7.65], ["anything,", 7.89], ["and", 9.05], ["it'll", 9.23], ["get", 9.6], ["turned", 9.79], ["into", 9.97], ["a", 10.34], ["3D", 10.53], ["print.", 10.9], ["Have", 11.62], ["fun.", 11.89], ["Merry", 12.41], ["Christmas.", 12.93], ["Pretty", 13.95], ["neat,", 14.39], ["huh?", 14.61]],
   SPEECH: [1.2, 10.0],
-  GOLD_WORDS: ["Kaddy", "present", "3D", "Christmas!"],
+  GOLD_WORDS: ["Kaddy.", "Christmas", "gift", "3D", "Christmas."],
   // Captions shown over the still (and over the video, timed by seconds, once it exists).
   LINES: [
-    { text: "Hey, it's me, Kaddy, your best buddy at Christmas time!", at: 0 },
-    { text: "Here's your present: take a picture of anything you want, and I'll turn it into a 3D print.", at: 3.6 },
-    { text: "Pretty neat, huh?", at: 9.2 },
-    { text: "Merry Christmas!", at: 10.8 }
+    { text: "Hi, it's me, Kaddy.", at: 0.92 },
+    { text: "Do I ever have a great Christmas gift for you?", at: 3.25 },
+    { text: "You take a picture of anything, and it'll get turned into a 3D print.", at: 6.45 },
+    { text: "Have fun. Merry Christmas.", at: 11.62 },
+    { text: "Pretty neat, huh?", at: 13.95 }
   ],
   COLORS: [
     ["Black", "#1b1b1f"], ["White", "#ffffff"], ["Blue", "#2364d2"],
